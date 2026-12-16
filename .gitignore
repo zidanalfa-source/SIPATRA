@@ -1,0 +1,12 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Dependensi
+node_modules/
+
+# File sementara
+_tmp*
+_p*.mjs
+*.log

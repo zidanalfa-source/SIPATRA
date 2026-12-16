@@ -1,0 +1,1738 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIPATRA - Sistem Informasi Pemantauan Performa Atlet</title>
+  <meta name="description" content="SIPATRA membantu pelatih mencatat, memantau, menganalisis, dan mengevaluasi performa fisik atlet." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- ============ AUTH / LOGIN ============ -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-shell">
+      <div class="auth-brand">
+        <div class="brand-mark large brand-mark-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-5 4 10 3-7 2 4h4"/><path d="M3 12a9 9 0 0 1 18 0" opacity=".35"/></svg>
+        </div>
+        <p class="eyebrow">SPORT PERFORMANCE MONITORING</p>
+        <h1>SIPATRA</h1>
+        <p class="auth-tagline">Sistem Informasi Pemantauan Performa Atlet</p>
+        <ul class="auth-points">
+          <li><span class="dot"></span>Catat profil dan antropometri atlet</li>
+          <li><span class="dot"></span>Input tes biomotor dinamis dalam satu sesi</li>
+          <li><span class="dot"></span>Pantau grafik perkembangan per jenis tes</li>
+          <li><span class="dot"></span>Laporan siap cetak / simpan PDF</li>
+        </ul>
+        <p class="auth-note">Data tersimpan aman di akun pelatih Anda (Supabase).</p>
+      </div>
+
+      <div class="auth-card card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-tab="login">Masuk</button>
+          <button class="auth-tab" data-auth-tab="register">Daftar</button>
+        </div>
+
+        <div id="auth-config-warning" class="alert alert-warning hidden">
+          <strong>Supabase belum diatur.</strong>
+          <p>Buka file <code>js/config.js</code>, lalu isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> (publishable key) dari Supabase Anda. Lihat panduan di <code>README.md</code>.</p>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" class="input" placeholder="nama@email.com" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Kata sandi</label>
+            <input type="password" id="login-password" class="input" placeholder="Masukkan kata sandi" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-login">Masuk</button>
+          <div class="auth-links">
+            <button type="button" class="link-btn" id="btn-show-forgot">Lupa kata sandi?</button>
+          </div>
+          <p class="form-hint">Gunakan akun pelatih yang sudah didaftarkan.</p>
+        </form>
+
+        <form id="forgot-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="forgot-email">Email akun</label>
+            <input type="email" id="forgot-email" class="input" placeholder="nama@email.com" required autocomplete="email" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-forgot">Kirim Link Reset</button>
+          <div class="auth-links">
+            <button type="button" class="link-btn" id="btn-back-login">Kembali ke login</button>
+          </div>
+          <p class="form-hint">Kami kirim link reset sandi ke email Anda. Buka link itu lalu buat sandi baru.</p>
+        </form>
+
+        <form id="reset-password-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="reset-password">Kata sandi baru</label>
+            <input type="password" id="reset-password" class="input" placeholder="Minimal 6 karakter" required minlength="6" autocomplete="new-password" />
+          </div>
+          <div class="form-group">
+            <label for="reset-password2">Ulangi kata sandi baru</label>
+            <input type="password" id="reset-password2" class="input" placeholder="Ketik ulang kata sandi" required minlength="6" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-reset-password">Simpan Kata Sandi Baru</button>
+          <p class="form-hint">Setelah disimpan, Anda akan masuk dengan kata sandi baru.</p>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="register-name">Nama pelatih</label>
+            <input type="text" id="register-name" class="input" placeholder="Contoh: Coach Budi" required />
+          </div>
+          <div class="form-group">
+            <label for="register-email">Email</label>
+            <input type="email" id="register-email" class="input" placeholder="nama@email.com" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="register-password">Kata sandi</label>
+            <input type="password" id="register-password" class="input" placeholder="Minimal 6 karakter" required minlength="6" autocomplete="new-password" />
+          </div>
+          <div class="form-group">
+            <label for="register-password2">Ulangi kata sandi</label>
+            <input type="password" id="register-password2" class="input" placeholder="Ketik ulang kata sandi" required minlength="6" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-register">Daftar Akun</button>
+          <p class="form-hint">Setelah daftar, Anda bisa langsung masuk (jika konfirmasi email dimatikan di Supabase).</p>
+        </form>
+
+        <div id="auth-message" class="auth-message" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ APP SHELL ============ -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark brand-mark-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h3l2-5 4 10 3-7 2 4h4"/>
+            <path d="M3 12a9 9 0 0 1 18 0" opacity=".35"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">SIPATRA</div>
+          <div class="brand-sub">SPORT PERFORMANCE</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu utama">
+        <p class="nav-section coach-only-nav">Monitoring</p>
+        <button class="nav-item coach-only-nav active" data-page="dashboard">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Dashboard</span>
+        </button>
+        <button class="nav-item coach-only-nav" data-page="athletes">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Data Atlet</span>
+        </button>
+        <button class="nav-item coach-only-nav" data-page="monitoring">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span><span>Monitoring Tes</span>
+        </button>
+        <button class="nav-item coach-only-nav" data-page="report">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span><span>Laporan Atlet</span>
+        </button>
+        <p class="nav-section nav-section-spaced coach-only-nav">Perencanaan</p>
+        <button class="nav-item coach-only-nav" data-page="planning">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m8.5 14 2 2 4-4"/></svg></span><span>Perencanaan Musim</span>
+        </button>
+        <p class="nav-section admin-only-nav hidden">Admin</p>
+        <button class="nav-item admin-only-nav hidden" data-page="admin" id="nav-admin">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v6c0 5.25 3.75 8.5 9 10 5.25-1.5 9-4.75 9-10V6l-9-4Z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Daftar Pelatih</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <div class="user-avatar" id="user-avatar">P</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-name">Pelatih</div>
+            <div class="user-email" id="user-email">-</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-block" id="btn-logout">Keluar</button>
+      </div>
+    </aside>
+
+    <!-- Mobile topbar -->
+    <div class="mobile-topbar">
+      <button class="btn btn-ghost mobile-menu-btn" id="btn-mobile-menu" aria-label="Buka menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="mobile-brand"><span class="brand-mark small brand-mark-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#60A5FA" stroke-width="2"><path d="M3 12h3l2-5 4 10 3-7 2 4h4"/></svg></span> SIPATRA</div>
+      <button class="btn btn-ghost btn-sm" id="btn-logout-mobile">Keluar</button>
+    </div>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow" id="page-eyebrow">Ringkasan</p>
+          <h2 id="page-title">Dashboard</h2>
+          <p class="page-subtitle" id="page-subtitle">Pantau ringkasan data dan perkembangan performa atlet.</p>
+        </div>
+        <div class="page-header-actions" id="page-header-actions">
+          <button class="btn btn-primary" id="btn-quick-input">+ Input Sesi Tes</button>
+        </div>
+      </header>
+
+      <div id="global-message" class="global-message" aria-live="polite"></div>
+
+      <!-- ===== DASHBOARD ===== -->
+      <section id="page-dashboard" class="page active">
+        <div class="hero-banner card">
+          <div class="hero-banner-glow"></div>
+          <div class="hero-banner-content">
+            <div>
+              <p class="hero-label">SPORT PERFORMANCE MONITORING</p>
+              <h3 class="hero-title">Pantau Performa, Tingkatkan Prestasi.</h3>
+              <p class="hero-desc">Kelola data atlet, catat hasil tes biomotor, dan lihat tren perkembangan performa dalam satu dashboard pelatih yang rapi.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-hero" id="btn-hero-input">+ Input Sesi Tes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-main">
+              <p class="stat-label">Total Atlet</p>
+              <p class="stat-value" id="stat-athletes">0</p>
+              <p class="stat-meta" id="stat-athletes-meta"><span class="meta-dot blue"></span>Atlet terdaftar</p>
+            </div>
+            <div class="stat-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#38BDF8" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-main">
+              <p class="stat-label">Total Pengukuran</p>
+              <p class="stat-value" id="stat-sessions">0</p>
+              <p class="stat-meta" id="stat-sessions-meta"><span class="meta-dot purple"></span>Sesi &amp; item tercatat</p>
+            </div>
+            <div class="stat-icon purple" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#A855F7" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-main">
+              <p class="stat-label">Rata-rata Peningkatan</p>
+              <p class="stat-value" id="stat-items">-</p>
+              <p class="stat-meta" id="stat-items-meta"><span class="meta-dot green"></span>Progress pengukuran terakhir</p>
+            </div>
+            <div class="stat-icon green" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#10B981" stroke-width="1.8"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-main">
+              <p class="stat-label">Tes Bulan Ini</p>
+              <p class="stat-value" id="stat-sports">0</p>
+              <p class="stat-meta" id="stat-sports-meta"><span class="meta-dot orange"></span>Sesi bulan berjalan</p>
+            </div>
+            <div class="stat-icon orange" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#F59E0B" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          </div>
+        </div>
+
+        <div class="dashboard-action-grid">
+          <div class="card action-card">
+            <div class="action-card-head">
+              <div>
+                <h3>Agenda Terdekat</h3>
+                <p class="card-sub">Tes, try out, dan try in dari kalender musim.</p>
+              </div>
+              <span class="action-icon purple" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>
+            </div>
+            <div id="dash-upcoming-events" class="action-list">
+              <p class="action-empty">Belum ada agenda pada musim berjalan.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm action-link" data-goto="planning" data-planning-target="calendar">Buka Kalender Musim â†’</button>
+          </div>
+
+          <div class="card action-card">
+            <div class="action-card-head">
+              <div>
+                <h3>Atlet Perlu Tes</h3>
+                <p class="card-sub">Belum pernah tes atau terakhir lebih dari 30 hari.</p>
+              </div>
+              <span class="action-icon orange" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+            </div>
+            <div id="dash-athletes-due" class="action-list">
+              <p class="action-empty">Semua atlet sudah tercatat dalam 30 hari terakhir.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm action-link" data-goto="input">Catat Sesi Tes â†’</button>
+          </div>
+
+          <div class="card action-card">
+            <div class="action-card-head">
+              <div>
+                <h3>Musim Aktif</h3>
+                <p class="card-sub">Musim yang sedang berjalan hari ini.</p>
+              </div>
+              <span class="action-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m8.5 14 2 2 4-4"/></svg></span>
+            </div>
+            <div id="dash-active-seasons" class="action-list">
+              <p class="action-empty">Belum ada musim yang berjalan.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm action-link" data-goto="planning" data-planning-target="athletes">Lihat Target &amp; Progres â†’</button>
+          </div>
+        </div>
+
+        <div class="dashboard-main-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Perkembangan Performa Atlet</h3>
+                <p class="card-sub">Lihat tren hasil tes per atlet dan per jenis tes spesifik.</p>
+              </div>
+              <div class="chart-top-meta">
+                <div class="segmented" role="group" aria-label="Mode grafik dashboard">
+                  <button type="button" class="segmented-btn active" data-chart-mode="weekly" data-chart-target="dash">Per Minggu</button>
+                  <button type="button" class="segmented-btn" data-chart-mode="session" data-chart-target="dash">Per Sesi</button>
+                </div>
+                <div class="chart-latest">
+                  <span class="chart-latest-label">Nilai terbaru</span>
+                  <span class="chart-latest-value" id="dash-latest-value">-</span>
+                </div>
+                <span class="badge badge-best hidden" id="dash-best-badge">Personal Best: -</span>
+              </div>
+            </div>
+            <div class="filters-row">
+              <div class="form-group">
+                <label for="dash-athlete">Pilih Atlet</label>
+                <select id="dash-athlete" class="input"></select>
+              </div>
+              <div class="form-group">
+                <label for="dash-testkey">Pilih Jenis Tes</label>
+                <select id="dash-testkey" class="input"></select>
+              </div>
+            </div>
+            <div class="chart-wrap chart-wrap-lg">
+              <canvas id="dashboard-chart"></canvas>
+            </div>
+            <div id="dash-trend-summary" class="trend-summary muted">Pilih atlet dan jenis tes untuk melihat ringkasan tren.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Kategori Tes Fisik</h3>
+                <p class="card-sub">Ringkasan jumlah item tes per kategori. Klik kategori untuk langsung membuka Riwayat & Analisis.</p>
+              </div>
+            </div>
+            <div id="dash-category-list" class="category-list">
+              <!-- diisi JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:22px;">
+          <div class="card-header">
+            <div>
+              <h3>Pengukuran Terbaru</h3>
+              <p class="card-sub">Riwayat pengukuran terakhir yang tercatat.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-goto="analysis">Lihat Semua</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table table-clean">
+              <thead>
+                <tr>
+                  <th>Nama Atlet</th>
+                  <th>Cabang Olahraga</th>
+                  <th>Jenis Tes</th>
+                  <th>Hasil</th>
+                  <th>Perubahan/Tren</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-latest-tbody">
+                <tr><td colspan="6" class="muted center">Belum ada data pengukuran.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- elemen kompatibilitas untuk JS lama (disembunyikan) -->
+          <div id="dashboard-recent" class="recent-list hidden" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- ===== DATA ATLET ===== -->
+      <section id="page-athletes" class="page">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 id="athlete-form-title">Tambah Atlet</h3>
+                <p class="card-sub">Lengkapi profil dan antropometri dasar atlet. Data ini dipakai sebagai dasar sesi tes dan laporan.</p>
+              </div>
+            </div>
+            <form id="athlete-form" class="form-grid">
+              <input type="hidden" id="athlete-id" />
+
+              <div class="form-section span-2">
+                <p class="form-section-title">Identitas Atlet</p>
+                <p class="form-section-sub">Informasi dasar untuk identifikasi atlet.</p>
+              </div>
+
+              <div class="form-group span-2">
+                <label for="athlete-name">Nama Atlet <span class="req">*</span></label>
+                <input type="text" id="athlete-name" class="input" placeholder="Nama lengkap atlet" required />
+              </div>
+              <div class="form-group">
+                <label for="athlete-dob">Tanggal Lahir</label>
+                <input type="date" id="athlete-dob" class="input" />
+              </div>
+              <div class="form-group">
+                <label for="athlete-age">Usia (tahun)</label>
+                <input type="number" id="athlete-age" class="input" placeholder="Otomatis dari tanggal lahir" min="0" />
+                <p class="field-hint">Terisi otomatis saat tanggal lahir dipilih (bisa disesuaikan manual).</p>
+              </div>
+              <div class="form-group">
+                <label for="athlete-gender">Jenis Kelamin <span class="req">*</span></label>
+                <select id="athlete-gender" class="input" required>
+                  <option value="">Pilih...</option>
+                  <option value="L">Laki-laki</option>
+                  <option value="P">Perempuan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="athlete-sport">Cabang Olahraga <span class="req">*</span></label>
+                <input type="text" id="athlete-sport" class="input" value="Pencak Silat" placeholder="Contoh: Pencak Silat" required />
+              </div>
+
+              <div class="form-section span-2 form-section-divider">
+                <p class="form-section-title">Antropometri Dasar</p>
+                <p class="form-section-sub">Opsional, tapi sangat disarankan untuk memantau profil fisik atlet.</p>
+              </div>
+
+              <div class="form-group">
+                <label for="athlete-height">Tinggi Badan (cm)</label>
+                <input type="number" id="athlete-height" class="input" placeholder="contoh: 170" min="0" step="0.1" />
+              </div>
+              <div class="form-group">
+                <label for="athlete-weight">Berat Badan (kg)</label>
+                <input type="number" id="athlete-weight" class="input" placeholder="contoh: 65" min="0" step="0.1" />
+              </div>
+              <div class="form-group">
+                <label for="athlete-armspan">Rentang Lengan (cm)</label>
+                <input type="number" id="athlete-armspan" class="input" placeholder="contoh: 172" min="0" step="0.1" />
+              </div>
+              <div class="form-group">
+                <label>IMT (otomatis)</label>
+                <div class="bmi-preview" id="athlete-bmi-preview"><span class="bmi-preview-empty">Isi TB &amp; BB untuk melihat IMT</span></div>
+                <p class="field-hint">IMT dihitung dari TB/BB (indikasi awal, bukan diagnosis).</p>
+              </div>
+
+              <div class="form-actions span-2">
+                <button type="submit" class="btn btn-primary" id="btn-save-athlete">Simpan Atlet</button>
+                <button type="button" class="btn btn-ghost" id="btn-reset-athlete">Reset</button>
+                <button type="button" class="btn btn-ghost hidden" id="btn-cancel-edit-athlete">Batal Edit</button>
+              </div>
+              <div id="athlete-form-message" class="form-message span-2" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Daftar Atlet</h3>
+                <p class="card-sub">Atlet yang terdaftar di akun pelatih ini.</p>
+              </div>
+              <div class="header-actions">
+                <select id="athlete-coach-filter" class="input input-small hidden" title="Filter pelatih"></select>
+                <input type="text" id="athlete-search" class="input input-small" placeholder="Cari nama..." />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Cabang</th>
+                    <th>L/P</th>
+                    <th>TB / BB</th>
+                    <th>IMT</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="athletes-tbody">
+                  <tr><td colspan="6" class="muted center">Belum ada data atlet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== INPUT SESI TES ===== -->
+      <section id="page-input" class="page">
+        <div class="page-tabs" role="tablist" aria-label="Monitoring Tes">
+          <button type="button" class="page-tab active" data-monitoring-tab="input" role="tab" aria-selected="true">Catat Sesi Tes</button>
+          <button type="button" class="page-tab" data-monitoring-tab="analysis" role="tab" aria-selected="false">Riwayat &amp; Grafik</button>
+        </div>
+        <form id="session-form" class="stack">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>1. Identitas Sesi Tes</h3>
+                <p class="card-sub">Pilih atlet dan tanggal pengukuran. Tanggal otomatis hari ini (bisa diubah).</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="session-athlete">Nama Atlet <span class="req">*</span></label>
+                <div class="inline-row">
+                  <select id="session-athlete" class="input" required></select>
+                  <button type="button" class="btn btn-ghost" id="btn-session-new-athlete" title="Buat atlet baru">+ Atlet</button>
+                </div>
+                <p class="field-hint">Pilih atlet yang sudah terdaftar. Jika belum ada, klik ?+ Atlet?.</p>
+              </div>
+              <div class="form-group">
+                <label for="session-date">Tanggal Tes</label>
+                <div class="inline-row compact">
+                  <input type="date" id="session-date" class="input" />
+                  <button type="button" class="btn btn-ghost" id="btn-session-today">Hari ini</button>
+                </div>
+                <p class="form-hint">Jika dikosongkan, tanggal tetap disimpan sebagai hari ini.</p>
+              </div>
+              <div class="form-group">
+                <label for="session-sport">Cabang Olahraga</label>
+                <input type="text" id="session-sport" class="input" placeholder="Otomatis dari profil" />
+              </div>
+              <div class="form-group">
+                <label for="session-gender">Jenis Kelamin</label>
+                <select id="session-gender" class="input">
+                  <option value="">-</option>
+                  <option value="L">Laki-laki</option>
+                  <option value="P">Perempuan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="session-dob">Tanggal Lahir</label>
+                <input type="date" id="session-dob" class="input" />
+              </div>
+              <div class="form-group">
+                <label for="session-age">Usia (tahun)</label>
+                <input type="number" id="session-age" class="input" placeholder="Otomatis" min="0" />
+                <p class="field-hint">Otomatis dari tanggal lahir (bisa disesuaikan manual).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>2. Antropometri Sesi</h3>
+                <p class="card-sub">Catatan kondisi fisik saat sesi ini. IMT dihitung otomatis.</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="session-height">Tinggi Badan (cm)</label>
+                <input type="number" id="session-height" class="input" placeholder="contoh: 170" min="0" step="0.1" />
+              </div>
+              <div class="form-group">
+                <label for="session-weight">Berat Badan (kg)</label>
+                <input type="number" id="session-weight" class="input" placeholder="contoh: 65" min="0" step="0.1" />
+              </div>
+              <div class="form-group">
+                <label for="session-armspan">Rentang Lengan (cm)</label>
+                <input type="number" id="session-armspan" class="input" placeholder="contoh: 172" min="0" step="0.1" />
+              </div>
+              <div class="form-group">
+                <label>IMT (otomatis)</label>
+                <div class="bmi-preview" id="session-bmi-preview"><span class="bmi-preview-empty">Isi TB &amp; BB untuk melihat IMT</span></div>
+                <p class="field-hint">Dipakai sebagai snapshot antropometri pada sesi ini.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>3. Item Tes Biomotor</h3>
+                <p class="card-sub">Pilih kategori dan jenis tes, lalu klik <strong>+ Tambah Item Tes</strong>. Satu sesi bisa berisi banyak item tes.</p>
+              </div>
+            </div>
+
+            <div class="add-test-bar">
+              <div class="form-group">
+                <label for="pick-category">Kategori Biomotor</label>
+                <select id="pick-category" class="input"></select>
+              </div>
+              <div class="form-group">
+                <label for="pick-test">Jenis Tes</label>
+                <select id="pick-test" class="input"></select>
+              </div>
+              <div class="form-group add-test-action">
+                <label>&nbsp;</label>
+                <button type="button" class="btn btn-primary" id="btn-add-test-item">+ Tambah Item Tes</button>
+              </div>
+            </div>
+            <p class="form-hint test-pick-hint" id="pick-test-hint" style="margin-top:-6px;margin-bottom:14px;"></p>
+
+            <div id="test-items-container" class="test-items-container"></div>
+            <div id="test-items-empty" class="empty-state">
+              <p><strong>Belum ada item tes.</strong></p>
+              <p class="muted" style="margin-top:6px;font-size:13px;">Pilih kategori &amp; jenis tes di atas, lalu klik ?+ Tambah Item Tes?.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>4. Catatan &amp; Simpan</h3>
+                <p class="card-sub">Catatan tambahan sesi (opsional), lalu simpan sesi tes.</p>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="session-notes">Catatan</label>
+              <textarea id="session-notes" class="input" rows="3" placeholder="Contoh: kondisi cuaca, cedera ringan, catatan teknik, dll."></textarea>
+            </div>
+            <div class="form-actions" style="margin-top:16px;">
+              <button type="submit" class="btn btn-primary" id="btn-save-session">Simpan Sesi Tes</button>
+              <button type="button" class="btn btn-ghost" id="btn-reset-session">Reset Form</button>
+            </div>
+            <div id="session-form-message" class="form-message" aria-live="polite"></div>
+            <p class="form-hint" style="margin-top:12px;">Hasil perhitungan (IMT/VO2max/hasil waktu) dihitung otomatis saat input diisi. Tanggal kosong akan disimpan sebagai hari ini.</p>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===== RIWAYAT & ANALISIS ===== -->
+      <section id="page-analysis" class="page">
+        <div class="page-tabs" role="tablist" aria-label="Monitoring Tes">
+          <button type="button" class="page-tab" data-monitoring-tab="input" role="tab" aria-selected="false">Catat Sesi Tes</button>
+          <button type="button" class="page-tab active" data-monitoring-tab="analysis" role="tab" aria-selected="true">Riwayat &amp; Grafik</button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Filter Analisis</h3>
+              <p class="card-sub">Pilih atlet dan jenis tes spesifik untuk melihat grafik tren (jenis tes dipisah, mis. Sprint 20 m vs 30 m).</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-ghost" id="btn-export-excel">Export Excel</button>
+              <button class="btn btn-ghost" id="btn-export-csv">Export CSV</button>
+              <button class="btn btn-ghost" id="btn-refresh-analysis">Muat Ulang</button>
+            </div>
+          </div>
+          <div class="filters-row filters-row-3">
+            <div class="form-group hidden" id="analysis-coach-filter-wrap">
+              <label for="analysis-coach-filter">Pelatih</label>
+              <select id="analysis-coach-filter" class="input"></select>
+            </div>
+            <div class="form-group">
+              <label for="analysis-athlete">Atlet</label>
+              <select id="analysis-athlete" class="input"></select>
+            </div>
+            <div class="form-group">
+              <label for="analysis-testkey">Jenis Tes (spesifik)</label>
+              <select id="analysis-testkey" class="input"></select>
+            </div>
+            <div class="form-group">
+              <label for="analysis-season">Musim</label>
+              <select id="analysis-season" class="input"></select>
+              <p class="field-hint">Batasi riwayat &amp; grafik ke rentang satu musim.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card section-spacer">
+          <div class="card-header">
+            <div>
+              <h3>Grafik Perkembangan</h3>
+              <p class="card-sub" id="analysis-chart-sub">Pilih atlet + jenis tes spesifik untuk menampilkan tren.</p>
+            </div>
+            <div class="header-actions">
+              <div class="segmented" role="group" aria-label="Mode grafik analisis">
+                <button type="button" class="segmented-btn active" data-chart-mode="weekly" data-chart-target="analysis">Per Minggu</button>
+                <button type="button" class="segmented-btn" data-chart-mode="session" data-chart-target="analysis">Per Sesi</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-wrap chart-wrap-lg">
+            <canvas id="analysis-chart"></canvas>
+          </div>
+          <div id="analysis-trend-summary" class="trend-summary muted">Belum ada data ditampilkan.</div>
+        </div>
+
+        <div class="card section-spacer">
+          <div class="card-header">
+            <div>
+              <h3>Evaluasi Otomatis</h3>
+              <p class="card-sub">Perbandingan nilai awal vs terakhir (sesuai arah tes).</p>
+            </div>
+          </div>
+          <div id="analysis-eval" class="eval-box">
+            <p class="muted">Pilih satu atlet dan satu jenis tes spesifik untuk melihat evaluasi.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Riwayat Pengukuran</h3>
+              <p class="card-sub">Menampilkan data sesi/item sesuai filter.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Atlet</th>
+                  <th>Kategori</th>
+                  <th>Jenis Tes</th>
+                  <th>Nilai</th>
+                  <th>Tren</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <tr><td colspan="7" class="muted center">Belum ada riwayat.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Modal export riwayat tes ke Excel -->
+        <div class="modal-backdrop" id="export-modal" aria-hidden="true" hidden>
+          <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+            <div class="side-drawer-head">
+              <div>
+                <p class="side-drawer-eyebrow">Export Excel</p>
+                <h3 id="export-modal-title">Riwayat Tes</h3>
+                <p class="side-drawer-sub" id="export-season-label">Semua musim</p>
+              </div>
+              <button type="button" class="side-drawer-close" data-close="export" aria-label="Tutup dialog">Ã—</button>
+            </div>
+            <p class="card-sub">Pilih atlet yang akan diekspor. Setiap atlet menjadi satu sheet berwarna di file Excel.</p>
+            <div class="export-athlete-head">
+              <label>Atlet</label>
+              <div class="header-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-export-select-all">Pilih semua</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-export-clear">Kosongkan</button>
+              </div>
+            </div>
+            <div id="export-athlete-list" class="export-athlete-list"></div>
+            <div id="export-message" class="form-message" aria-live="polite"></div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="btn-export-run">Export Excel</button>
+              <button type="button" class="btn btn-ghost" data-close="export">Batal</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PERENCANAAN MUSIM ===== -->
+      <section id="page-planning" class="page">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Pilih &amp; Kelola Musim</h3>
+              <p class="card-sub">Pilih cabang olahraga dan musim, atau buat musim baru. Kalender periodisasi tetap menjadi tampilan utama; target dan progres dihitung per atlet.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="btn-new-season">+ Buat Musim</button>
+              <button class="btn btn-ghost" id="btn-refresh-planning">Muat Ulang</button>
+            </div>
+          </div>
+          <div class="filters-row planning-filters">
+            <div class="form-group">
+              <label for="planning-sport">Cabang Olahraga</label>
+              <select id="planning-sport" class="input"></select>
+            </div>
+            <div class="form-group">
+              <label for="planning-season">Musim</label>
+              <select id="planning-season" class="input"></select>
+            </div>
+          </div>
+          <p class="form-hint">Satu musim mewakili satu cabang olahraga (macrocycle) dan dapat berisi banyak atlet. Fase Bompa default dapat diubah sesuai kebutuhan pelatih.</p>
+        </div>
+
+        <div class="card hidden" id="season-editor-card">
+          <div class="card-header">
+            <div>
+              <h3 id="season-editor-title">Buat Musim</h3>
+              <p class="card-sub">Lengkapi periode musim dan kompetisi utama. Fase Bompa default akan dibuat otomatis setelah musim disimpan.</p>
+            </div>
+          </div>
+          <form id="season-form" class="form-grid">
+            <input type="hidden" id="season-id" />
+            <div class="form-group span-2">
+              <label for="season-name">Nama Musim <span class="req">*</span></label>
+              <input type="text" id="season-name" class="input" placeholder="Contoh: Sepak Bola 2026/2027" required />
+            </div>
+            <div class="form-group">
+              <label for="season-sport">Cabang Olahraga <span class="req">*</span></label>
+              <input type="text" id="season-sport" class="input" placeholder="Contoh: Sepak Bola" required />
+            </div>
+            <div class="form-group">
+              <label for="season-model">Model Periodisasi</label>
+              <input type="text" id="season-model" class="input" value="Bompa Monocycle" readonly />
+              <p class="field-hint">MVP 1 memakai Bompa Monocycle (satu puncak kompetisi).</p>
+            </div>
+            <div class="form-group">
+              <label for="season-start">Mulai Musim <span class="req">*</span></label>
+              <input type="date" id="season-start" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="season-end">Selesai Musim <span class="req">*</span></label>
+              <input type="date" id="season-end" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="season-competition-name">Nama Kompetisi Utama</label>
+              <input type="text" id="season-competition-name" class="input" placeholder="Contoh: Kejuaraan Nasional" />
+            </div>
+            <div class="form-group">
+              <label for="season-competition-date">Tanggal Kompetisi</label>
+              <input type="date" id="season-competition-date" class="input" />
+            </div>
+            <div class="form-group span-2">
+              <label for="season-notes">Catatan Musim</label>
+              <textarea id="season-notes" class="input" rows="2" placeholder="Tujuan musim, prioritas pembinaan, catatan khusus..."></textarea>
+            </div>
+            <div class="form-actions span-2">
+              <button type="submit" class="btn btn-primary" id="btn-save-season">Simpan Musim</button>
+              <button type="button" class="btn btn-ghost" id="btn-cancel-season">Batal</button>
+              <button type="button" class="btn btn-danger hidden" id="btn-delete-season">Hapus Musim</button>
+            </div>
+            <div id="season-form-message" class="form-message span-2" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <div id="planning-empty" class="card planning-empty-card">
+          <div class="empty-state">
+            <p><strong>Belum ada musim pada cabang ini.</strong></p>
+            <p class="muted" style="margin-top:6px;">Buat musim pertama untuk mulai menyusun fase Bompa dan target KPI atlet.</p>
+          </div>
+          <div class="planning-empty-actions">
+            <button class="btn btn-primary" id="btn-empty-new-season">+ Buat Musim</button>
+          </div>
+        </div>
+
+        <div id="planning-content" class="hidden">
+          <div class="planning-summary-grid">
+            <div class="planning-stat">
+              <span class="planning-stat-label">Periode Musim</span>
+              <span class="planning-stat-value" id="plan-sum-period">-</span>
+              <span class="planning-stat-sub" id="plan-sum-period-sub">-</span>
+            </div>
+            <div class="planning-stat">
+              <span class="planning-stat-label">Kompetisi Utama</span>
+              <span class="planning-stat-value" id="plan-sum-competition">-</span>
+              <span class="planning-stat-sub" id="plan-sum-competition-sub">-</span>
+            </div>
+            <div class="planning-stat">
+              <span class="planning-stat-label">Fase Aktif</span>
+              <span class="planning-stat-value" id="plan-sum-phase">-</span>
+              <span class="planning-stat-sub" id="plan-sum-phase-sub">-</span>
+            </div>
+            <div class="planning-stat">
+              <span class="planning-stat-label">Atlet Musim Ini</span>
+              <span class="planning-stat-value" id="plan-sum-athletes">0</span>
+              <span class="planning-stat-sub" id="plan-sum-athletes-sub">-</span>
+            </div>
+            <div class="planning-stat">
+              <span class="planning-stat-label">Target Tercapai</span>
+              <span class="planning-stat-value" id="plan-sum-targets">0</span>
+              <span class="planning-stat-sub" id="plan-sum-targets-sub">-</span>
+            </div>
+            <div class="planning-stat">
+              <span class="planning-stat-label">Rata-rata Capaian</span>
+              <span class="planning-stat-value" id="plan-sum-progress">-</span>
+              <span class="planning-stat-sub" id="plan-sum-progress-sub">-</span>
+            </div>
+          </div>
+
+          <div class="page-tabs planning-tabs" role="tablist" aria-label="Bagian perencanaan musim">
+            <button type="button" class="page-tab active" data-planning-tab="calendar" role="tab" aria-selected="true">Kalender Musim</button>
+            <button type="button" class="page-tab" data-planning-tab="program" role="tab" aria-selected="false">Program Latihan</button>
+            <button type="button" class="page-tab" data-planning-tab="athletes" role="tab" aria-selected="false">Atlet &amp; Target</button>
+            <button type="button" class="page-tab" data-planning-tab="phases" role="tab" aria-selected="false">Pengaturan Fase</button>
+          </div>
+          <p class="planning-tabs-hint">Kalender = kerangka musim (bersama). Sesi latihan, target, catatan, dan progres = bisa per atlet tanpa mengubah kalender master.</p>
+
+          <div id="planning-tab-calendar" class="planning-tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Timeline Fase Bompa</h3>
+                <p class="card-sub">Urutan fase monocycle dari persiapan sampai transisi. Marker menunjukkan hari ini dan tanggal kompetisi utama.</p>
+              </div>
+              <div class="header-actions">
+                <button class="btn btn-ghost" id="btn-edit-season">Edit Musim</button>
+                <button class="btn btn-ghost" id="btn-duplicate-season">Duplikasi Musim</button>
+                <button class="btn btn-ghost" id="btn-print-planning">Cetak / PDF</button>
+                <button class="btn btn-ghost" id="btn-generate-phases">Generate Ulang Fase Bompa</button>
+              </div>
+            </div>
+            <div id="planning-timeline" class="planning-timeline"></div>
+            <div id="planning-timeline-legend" class="planning-timeline-legend"></div>
+          </div>
+
+          <div class="card annual-plan-card section-spacer">
+            <div class="card-header">
+              <div>
+                <h3>Periodisasi Latihan</h3>
+                <p class="card-sub">Fase, mesocycle, dan fokus diwarisi dari fase Bompa. Klik kolom minggu untuk mengedit beban; klik balok biomotor untuk mengubah sub-fase.</p>
+              </div>
+              <div class="header-actions">
+                <button class="btn btn-ghost btn-sm" id="btn-export-periodization">Export Excel</button>
+                <button class="btn btn-primary btn-sm" id="btn-sync-weeks">Buat/Perbarui Minggu</button>
+              </div>
+            </div>
+
+            <div class="planning-legend" aria-label="Legenda kalender">
+              <span><i class="legend-dot dot-phase"></i>Fase &amp; beban mingguan (kerangka bersama)</span>
+              <span><i class="legend-dot dot-biomotor"></i>Blok sub-fase biomotor</span>
+              <span><i class="legend-dot dot-event"></i>Agenda tes / try out / try in</span>
+            </div>
+
+            <div class="annual-plan-meta">
+              <div class="week-summary" id="weeks-summary"></div>
+              <p class="annual-plan-hint">Klik kolom minggu untuk edit beban</p>
+            </div>
+
+            <div class="period-matrix-card">
+              <div class="period-matrix-toolbar">
+                <div class="period-matrix-title">
+                  <h4>Kalender Periodisasi</h4>
+                  <p class="card-sub">Matriks mingguan horizontal &mdash; geser ke samping untuk melihat seluruh musim.</p>
+                </div>
+                <div class="period-zoom" role="group" aria-label="Zoom lebar kolom minggu">
+                  <button type="button" class="period-zoom-btn" data-zoom="out" title="Perkecil kolom">&minus;</button>
+                  <button type="button" class="period-zoom-btn" data-zoom="reset" title="Lebar sedang">M</button>
+                  <button type="button" class="period-zoom-btn" data-zoom="in" title="Perbesar kolom">+</button>
+                </div>
+              </div>
+              <div class="period-matrix-scroll" id="period-matrix-scroll">
+                <table class="period-matrix" id="period-matrix">
+                  <colgroup id="period-matrix-colgroup"></colgroup>
+                  <tbody id="period-matrix-body">
+                    <tr><td class="table-empty">Belum ada minggu pada musim ini.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          </div><!-- /planning-tab-calendar -->
+
+          <div id="planning-tab-program" class="planning-tab-panel hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Program Latihan</h3>
+                  <p class="card-sub">Sesi latihan harian yang menempel pada minggu dan fase musim. Kalender tetap master bersama; sesi bisa untuk tim atau atlet tertentu.</p>
+                </div>
+                <div class="header-actions">
+                  <button class="btn btn-primary" id="btn-new-training">+ Sesi Latihan</button>
+                </div>
+              </div>
+
+              <div class="filters-row planning-athlete-filter">
+                <div class="form-group">
+                  <label for="program-athlete-filter">Tampilkan</label>
+                  <select id="program-athlete-filter" class="input"></select>
+                  <p class="field-hint">Pilih atlet untuk melihat sesi tim + sesi atlet tersebut.</p>
+                </div>
+                <div class="form-group">
+                  <label for="program-status-filter">Status Sesi</label>
+                  <select id="program-status-filter" class="input">
+                    <option value="">Semua status</option>
+                    <option value="planned">Rencana</option>
+                    <option value="done">Terlaksana</option>
+                    <option value="skipped">Dilewati</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="program-type-filter">Kategori</label>
+                  <select id="program-type-filter" class="input">
+                    <option value="">Semua kategori</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Tampilan Minggu</label>
+                  <div class="segmented" role="group" aria-label="Tampilan program mingguan">
+                    <button type="button" class="segmented-btn active" data-program-view="days">7 Hari</button>
+                    <button type="button" class="segmented-btn" data-program-view="list">Daftar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="program-summary" class="week-summary"></div>
+
+              <div id="program-weeks" class="program-weeks section-spacer">
+                <p class="action-empty">Belum ada sesi latihan.</p>
+              </div>
+            </div>
+          </div><!-- /planning-tab-program -->
+
+          <!-- Drawer edit minggu -->
+          <div class="side-drawer" id="week-drawer" aria-hidden="true" hidden>
+            <div class="side-drawer-overlay" data-close="week"></div>
+            <aside class="side-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="week-form-title">
+              <div class="side-drawer-head">
+                <div>
+                  <p class="side-drawer-eyebrow">Periodisasi Latihan</p>
+                  <h3 id="week-form-title">Edit Minggu</h3>
+                  <p class="side-drawer-sub" id="week-form-range"></p>
+                </div>
+                <button type="button" class="side-drawer-close" data-close="week" aria-label="Tutup panel">Ã—</button>
+              </div>
+              <form id="week-form" class="form-grid week-form">
+                <input type="hidden" id="week-index" />
+                <div class="form-group">
+                  <label for="week-phase">Fase</label>
+                  <input type="text" id="week-phase" class="input" readonly />
+                </div>
+                <div class="form-group">
+                  <label for="week-periode">Periode</label>
+                  <input type="text" id="week-periode" class="input" readonly />
+                </div>
+                <div class="form-group span-2">
+                  <label for="week-mesocycle">Mesocycle</label>
+                  <input type="text" id="week-mesocycle" class="input" placeholder="Contoh: Mesocycle Persiapan Umum" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="week-focus">Fokus Biomotor</label>
+                  <input type="text" id="week-focus" class="input" placeholder="Contoh: aerobik dasar, kekuatan umum, teknik" />
+                </div>
+                <div class="form-group">
+                  <label for="week-volume">Volume (%)</label>
+                  <input type="number" id="week-volume" class="input" min="0" max="100" step="1" />
+                </div>
+                <div class="form-group">
+                  <label for="week-intensity">Intensitas (%)</label>
+                  <input type="number" id="week-intensity" class="input" min="0" max="100" step="1" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="week-notes">Catatan Minggu</label>
+                  <textarea id="week-notes" class="input" rows="2" placeholder="Catatan pelatih untuk minggu ini..."></textarea>
+                </div>
+                <div class="form-actions span-2">
+                  <button type="submit" class="btn btn-primary" id="btn-save-week">Simpan Minggu</button>
+                  <button type="button" class="btn btn-ghost" id="btn-week-defaults">Isi dari Fase</button>
+                  <button type="button" class="btn btn-ghost" id="btn-cancel-week">Batal</button>
+                </div>
+                <div id="week-form-message" class="form-message span-2" aria-live="polite"></div>
+              </form>
+            </aside>
+          </div>
+
+          <!-- Modal edit blok biomotor -->
+          <div class="modal-backdrop" id="biomotor-modal" aria-hidden="true" hidden>
+            <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="biomotor-modal-title">
+              <div class="side-drawer-head">
+                <div>
+                  <p class="side-drawer-eyebrow">Sub-Fase Biomotor</p>
+                  <h3 id="biomotor-modal-title">Edit Blok Biomotor</h3>
+                </div>
+                <button type="button" class="side-drawer-close" data-close="biomotor" aria-label="Tutup dialog">Ã—</button>
+              </div>
+              <form id="biomotor-form" class="form-grid">
+                <div class="form-group span-2">
+                  <label for="biomotor-kind">Baris Biomotor</label>
+                  <select id="biomotor-kind" class="input">
+                    <option value="kekuatan">Kekuatan</option>
+                    <option value="kecepatan">Kecepatan</option>
+                    <option value="daya_tahan">Daya Tahan</option>
+                    <option value="fleksibilitas">Fleksibilitas</option>
+                    <option value="mental">Mental</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="biomotor-start">Minggu Mulai</label>
+                  <select id="biomotor-start" class="input"></select>
+                </div>
+                <div class="form-group">
+                  <label for="biomotor-end">Minggu Selesai</label>
+                  <select id="biomotor-end" class="input"></select>
+                </div>
+                <div class="form-group span-2">
+                  <label for="biomotor-label">Label Sub-Fase</label>
+                  <input type="text" id="biomotor-label" class="input" list="biomotor-suggestions" placeholder="Contoh: MAX STRENGTH" autocomplete="off" />
+                  <datalist id="biomotor-suggestions"></datalist>
+                </div>
+                <div class="form-group span-2">
+                  <label for="biomotor-color">Warna Blok</label>
+                  <div class="bm-swatches" id="biomotor-swatches"></div>
+                  <div class="bm-color-row">
+                    <input type="color" id="biomotor-color" class="bm-color-input" value="#F59E0B" />
+                    <span class="bm-color-hex" id="biomotor-color-hex">#F59E0B</span>
+                  </div>
+                </div>
+                <div id="biomotor-message" class="form-message span-2" aria-live="polite"></div>
+                <div class="form-actions span-2">
+                  <button type="submit" class="btn btn-primary" id="btn-save-biomotor">Simpan</button>
+                  <button type="button" class="btn btn-danger hidden" id="btn-delete-biomotor">Hapus Blok</button>
+                  <button type="button" class="btn btn-ghost" data-close="biomotor">Batal</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Modal agenda tes / try out / try in -->
+          <div class="modal-backdrop" id="event-modal" aria-hidden="true" hidden>
+            <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+              <div class="side-drawer-head">
+                <div>
+                  <p class="side-drawer-eyebrow">Agenda Tes &amp; Kompetisi</p>
+                  <h3 id="event-modal-title">Tambah Agenda</h3>
+                </div>
+                <button type="button" class="side-drawer-close" data-close="event" aria-label="Tutup dialog">Ã—</button>
+              </div>
+              <form id="event-form" class="form-grid">
+                <div class="form-group">
+                  <label for="event-type">Jenis Agenda</label>
+                  <select id="event-type" class="input">
+                    <option value="tes">Tes</option>
+                    <option value="try_out">Try Out</option>
+                    <option value="try_in">Try In</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="event-title">Nama Agenda</label>
+                  <input type="text" id="event-title" class="input" placeholder="Contoh: Try Out PORPROV" autocomplete="off" />
+                </div>
+                <div class="form-group">
+                  <label for="event-start">Tanggal Mulai</label>
+                  <input type="date" id="event-start" class="input" />
+                </div>
+                <div class="form-group">
+                  <label for="event-end">Tanggal Selesai</label>
+                  <input type="date" id="event-end" class="input" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="event-notes">Catatan</label>
+                  <textarea id="event-notes" class="input" rows="2" placeholder="Opsional: lokasi, tujuan, pelatih penanggung jawab..."></textarea>
+                </div>
+                <div class="event-result-panel span-2 hidden" id="event-result-panel">
+                  <div class="event-result-info">
+                    <span class="event-result-count" id="event-result-count">0</span>
+                    <div>
+                      <strong>Hasil tes tercatat</strong>
+                      <p>Hasil diinput per atlet melalui menu Input Sesi Tes pada rentang tanggal agenda ini.</p>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-event-input-result">Input Hasil</button>
+                </div>
+                <div id="event-message" class="form-message span-2" aria-live="polite"></div>
+                <div class="form-actions span-2">
+                  <button type="submit" class="btn btn-primary" id="btn-save-event">Simpan</button>
+                  <button type="button" class="btn btn-danger hidden" id="btn-delete-event">Hapus Agenda</button>
+                  <button type="button" class="btn btn-ghost" data-close="event">Batal</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Modal sesi latihan (Fase 2) -->
+          <div class="modal-backdrop" id="training-modal" aria-hidden="true" hidden>
+            <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="training-modal-title">
+              <div class="side-drawer-head">
+                <div>
+                  <p class="side-drawer-eyebrow">Program Latihan</p>
+                  <h3 id="training-modal-title">Tambah Sesi Latihan</h3>
+                </div>
+                <button type="button" class="side-drawer-close" data-close="training" aria-label="Tutup dialog">Ã—</button>
+              </div>
+              <form id="training-form" class="form-grid">
+                <input type="hidden" id="training-id" />
+                <div class="form-group">
+                  <label for="training-date">Tanggal Sesi <span class="req">*</span></label>
+                  <input type="date" id="training-date" class="input" required />
+                </div>
+                <div class="form-group">
+                  <label for="training-week">Minggu Musim</label>
+                  <input type="text" id="training-week" class="input" readonly />
+                </div>
+                <div class="form-group span-2">
+                  <label for="training-title">Judul Sesi <span class="req">*</span></label>
+                  <input type="text" id="training-title" class="input" placeholder="Contoh: Latihan Kekuatan Tungkai" required autocomplete="off" />
+                </div>
+                <div class="form-group">
+                  <label for="training-type">Jenis Sesi</label>
+                  <select id="training-type" class="input"></select>
+                </div>
+                <div class="form-group">
+                  <label for="training-athlete">Untuk</label>
+                  <select id="training-athlete" class="input"></select>
+                  <p class="field-hint">Pilih tim bila sesi berlaku untuk semua atlet musim.</p>
+                </div>
+                <div class="form-group">
+                  <label for="training-time">Jam Mulai</label>
+                  <input type="time" id="training-time" class="input" />
+                </div>
+                <div class="form-group">
+                  <label for="training-duration">Durasi (menit)</label>
+                  <input type="number" id="training-duration" class="input" min="1" step="1" placeholder="Contoh: 90" />
+                </div>
+                <div class="form-group">
+                  <label for="training-rpe">RPE (1-10)</label>
+                  <input type="number" id="training-rpe" class="input" min="1" max="10" step="1" placeholder="1-10" />
+                </div>
+                <div class="form-group">
+                  <label for="training-load">Beban (durasiÃ—RPE)</label>
+                  <input type="text" id="training-load" class="input" readonly placeholder="Otomatis" />
+                </div>
+                <div class="form-group">
+                  <label for="training-volume">Volume (%)</label>
+                  <input type="number" id="training-volume" class="input" min="0" max="100" step="1" placeholder="Ikut minggu" />
+                </div>
+                <div class="form-group">
+                  <label for="training-intensity">Intensitas (%)</label>
+                  <input type="number" id="training-intensity" class="input" min="0" max="100" step="1" placeholder="Ikut minggu" />
+                </div>
+                <div class="form-group">
+                  <label for="training-status">Status</label>
+                  <select id="training-status" class="input">
+                    <option value="planned">Rencana</option>
+                    <option value="done">Terlaksana</option>
+                    <option value="skipped">Dilewati</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="training-location">Lokasi</label>
+                  <input type="text" id="training-location" class="input" placeholder="Contoh: Lapangan utama" autocomplete="off" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="training-focus">Fokus Latihan</label>
+                  <input type="text" id="training-focus" class="input" placeholder="Contoh: kekuatan tungkai, teknik tendangan" autocomplete="off" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="training-notes">Catatan</label>
+                  <textarea id="training-notes" class="input" rows="2" placeholder="Beban, peralatan, atau catatan pelatih..."></textarea>
+                </div>
+                <div id="training-message" class="form-message span-2" aria-live="polite"></div>
+                <div class="form-group span-2 training-copy-block" id="training-copy-block">
+                  <label>Salin ke atlet lain (opsional)</label>
+                  <div id="training-copy-targets" class="training-copy-targets"></div>
+                  <p class="field-hint">Centang atlet untuk menyalin sesi ini. Berguna saat membuat sesi yang sama untuk beberapa atlet.</p>
+                </div>
+                <div id="training-copy-message" class="form-message span-2" aria-live="polite"></div>
+                <div class="form-actions span-2">
+                  <button type="submit" class="btn btn-primary" id="btn-save-training">Simpan Sesi</button>
+                  <button type="button" class="btn btn-danger hidden" id="btn-delete-training">Hapus Sesi</button>
+                  <button type="button" class="btn btn-ghost" data-close="training">Batal</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div id="planning-tab-phases" class="planning-tab-panel hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Daftar Fase (Mesocycle)</h3>
+                  <p class="card-sub">Setiap fase bisa diubah tanggal, fokus, volume, dan intensitasnya.</p>
+                </div>
+                <div class="header-actions">
+                  <button class="btn btn-ghost btn-sm" id="btn-add-phase">+ Tambah Fase</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="table planning-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Fase</th>
+                      <th>Periode</th>
+                      <th>Durasi</th>
+                      <th>Beban</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="phases-tbody">
+                    <tr><td colspan="6" class="table-empty">Belum ada fase.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card section-spacer">
+              <div class="card-header">
+                <div>
+                  <h3>Checkpoint Tes per Fase</h3>
+                  <p class="card-sub">Ringkasan agenda tes terencana vs sesi tes aktual pada setiap fase. Data aktual dihitung dari Monitoring Tes (tidak disalin saat duplikasi musim).</p>
+                </div>
+              </div>
+              <div id="phase-checkpoint-summary" class="phase-checkpoint-summary"></div>
+            </div>
+
+              <form id="phase-form" class="form-grid phase-form hidden">
+                <input type="hidden" id="phase-id" />
+                <div class="form-section span-2">
+                  <p class="form-section-title" id="phase-form-title">Tambah Fase</p>
+                  <p class="form-section-sub">Atur urutan, tanggal, dan beban fase.</p>
+                </div>
+                <div class="form-group">
+                  <label for="phase-type">Tipe Fase</label>
+                  <select id="phase-type" class="input">
+                    <option value="general_prep">Persiapan Umum</option>
+                    <option value="specific_prep">Persiapan Khusus</option>
+                    <option value="pre_competition">Pra-Kompetisi</option>
+                    <option value="taper_peaking">Tapering / Peaking</option>
+                    <option value="competition_main">Kompetisi Utama</option>
+                    <option value="transition">Transisi</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="phase-name">Nama Fase</label>
+                  <input type="text" id="phase-name" class="input" placeholder="Contoh: Persiapan Umum" />
+                </div>
+                <div class="form-group">
+                  <label for="phase-order">Urutan</label>
+                  <input type="number" id="phase-order" class="input" min="1" step="1" placeholder="1" />
+                </div>
+                <div class="form-group">
+                  <label for="phase-volume">Volume</label>
+                  <select id="phase-volume" class="input">
+                    <option value="">-</option>
+                    <option value="Rendah">Rendah</option>
+                    <option value="Sedang">Sedang</option>
+                    <option value="Tinggi">Tinggi</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="phase-start">Tanggal Mulai</label>
+                  <input type="date" id="phase-start" class="input" />
+                </div>
+                <div class="form-group">
+                  <label for="phase-end">Tanggal Selesai</label>
+                  <input type="date" id="phase-end" class="input" />
+                </div>
+                <div class="form-group">
+                  <label for="phase-intensity">Intensitas</label>
+                  <select id="phase-intensity" class="input">
+                    <option value="">-</option>
+                    <option value="Rendah">Rendah</option>
+                    <option value="Sedang">Sedang</option>
+                    <option value="Tinggi">Tinggi</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="phase-focus">Fokus Biomotor</label>
+                  <input type="text" id="phase-focus" class="input" placeholder="Contoh: aerobik, kekuatan umum, teknik" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="phase-mesocycle">Mesocycle</label>
+                  <input type="text" id="phase-mesocycle" class="input" placeholder="Contoh: Mesocycle Persiapan Umum" />
+                  <p class="field-hint">Label blok ini diwarisi ke semua minggu pada fase tersebut.</p>
+                </div>
+                <div class="form-group span-2">
+                  <label for="phase-notes">Catatan Fase</label>
+                  <textarea id="phase-notes" class="input" rows="2" placeholder="Catatan pelatih untuk fase ini..."></textarea>
+                </div>
+                <div class="form-actions span-2">
+                  <button type="submit" class="btn btn-primary" id="btn-save-phase">Simpan Fase</button>
+                  <button type="button" class="btn btn-ghost" id="btn-cancel-phase">Batal</button>
+                </div>
+                <div id="phase-form-message" class="form-message span-2" aria-live="polite"></div>
+              </form>
+          </div><!-- /planning-tab-phases -->
+
+          <div id="planning-tab-athletes" class="planning-tab-panel hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Atlet yang ikut musim ini</h3>
+                  <p class="card-sub" id="season-athletes-summary">Pilih atlet dari cabang olahraga musim ini.</p>
+                </div>
+              </div>
+              <div id="athletes-assign-list" class="assign-list"></div>
+              <div class="form-actions" style="margin-top:16px;">
+                <button type="button" class="btn btn-primary" id="btn-save-season-athletes">Simpan Atlet</button>
+              </div>
+              <div id="athletes-assign-message" class="form-message" aria-live="polite"></div>
+              <p class="form-hint">Saat atlet ditambahkan, target cabor akan otomatis disalin ke target individu jika sudah tersedia.</p>
+            </div>
+
+          <div class="card section-spacer">
+            <div class="card-header">
+              <div>
+                <h3>Fokus &amp; Beban Individu</h3>
+                <p class="card-sub">Kalender tetap bersama. Di sini Anda bisa menambah fokus/catatan dan menimpa volume-intensitas mingguan untuk satu atlet tanpa mengubah master musim.</p>
+              </div>
+            </div>
+
+            <div class="filters-row planning-athlete-filter">
+              <div class="form-group">
+                <label for="athlete-profile-select">Atlet</label>
+                <select id="athlete-profile-select" class="input"></select>
+              </div>
+              <div class="form-group">
+                <label for="athlete-profile-summary">Ringkasan</label>
+                <input type="text" id="athlete-profile-summary" class="input" readonly />
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group span-2">
+                <label for="athlete-profile-focus">Fokus Individu</label>
+                <input type="text" id="athlete-profile-focus" class="input" placeholder="Contoh: perbaikan teknik tendangan, kekuatan tungkai" autocomplete="off" />
+              </div>
+              <div class="form-group span-2">
+                <label for="athlete-profile-notes">Catatan Individu</label>
+                <textarea id="athlete-profile-notes" class="input" rows="2" placeholder="Catatan khusus atlet pada musim ini..."></textarea>
+              </div>
+            </div>
+
+            <details class="override-details">
+              <summary>
+                Atur beban mingguan individu
+                <span id="athlete-override-count" class="badge badge-gray">0</span>
+              </summary>
+              <div class="table-wrap">
+                <table class="table planning-table override-table">
+                  <thead>
+                    <tr>
+                      <th>Minggu</th>
+                      <th>Tanggal</th>
+                      <th>Fase</th>
+                      <th>Vol Master</th>
+                      <th>Vol Individu</th>
+                      <th>Int Master</th>
+                      <th>Int Individu</th>
+                    </tr>
+                  </thead>
+                  <tbody id="athlete-overrides-tbody">
+                    <tr><td colspan="7" class="table-empty">Belum ada minggu musim.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="form-hint">Kosongkan kolom individu untuk memakai beban master musim. Nilai individu tidak mengubah kalender bersama.</p>
+            </details>
+
+            <div class="form-actions" style="margin-top:16px;">
+              <button type="button" class="btn btn-primary" id="btn-save-athlete-profile">Simpan Profil Atlet</button>
+              <button type="button" class="btn btn-ghost" id="btn-reset-athlete-profile">Muat Ulang</button>
+            </div>
+            <div id="athlete-profile-message" class="form-message" aria-live="polite"></div>
+          </div>
+
+          <div class="card section-spacer">
+            <div class="card-header">
+              <div>
+                <h3>Target KPI vs Aktual</h3>
+                <p class="card-sub">Target mengikuti parameter tes yang sudah ada. Aktual dihitung otomatis dari sesi tes pada periode musim.</p>
+              </div>
+              <div class="header-actions">
+                <div class="segmented" role="group" aria-label="Tampilan target">
+                  <button type="button" class="segmented-btn active" data-kpi-view="template">Target Standar Cabor</button>
+                  <button type="button" class="segmented-btn" data-kpi-view="athlete">Per Atlet</button>
+                  <button type="button" class="segmented-btn" data-kpi-view="team">Rekap Tim</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="kpi-template-view">
+              <div class="header-actions" style="margin-bottom:14px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-apply-templates">Terapkan Template ke Semua Atlet</button>
+              </div>
+              <div class="table-wrap">
+                <table class="table planning-table">
+                  <thead>
+                    <tr>
+                      <th>Parameter</th>
+                      <th>Arah</th>
+                      <th>Target</th>
+                      <th>Fase / Deadline</th>
+                      <th>Prioritas</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="template-tbody">
+                    <tr><td colspan="6" class="table-empty">Belum ada target template.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <form id="template-form" class="form-grid template-form">
+                <input type="hidden" id="template-id" />
+                <div class="form-section span-2">
+                  <p class="form-section-title" id="template-form-title">Tambah Target Cabor</p>
+                  <p class="form-section-sub">Target ini menjadi standar awal untuk semua atlet di musim ini.</p>
+                </div>
+                <div class="form-group span-2">
+                  <label for="template-test">Parameter Tes <span class="req">*</span></label>
+                  <select id="template-test" class="input" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="template-target">Nilai Target <span class="req">*</span></label>
+                  <input type="number" id="template-target" class="input" min="0" step="0.01" placeholder="Contoh: 13.50" required />
+                  <p class="field-hint" id="template-unit-hint">Satuan mengikuti parameter tes.</p>
+                </div>
+                <div class="form-group">
+                  <label for="template-phase">Fase Target</label>
+                  <select id="template-phase" class="input"></select>
+                </div>
+                <div class="form-group">
+                  <label for="template-date">Deadline Target</label>
+                  <input type="date" id="template-date" class="input" />
+                </div>
+                <div class="form-group">
+                  <label for="template-priority">Prioritas</label>
+                  <select id="template-priority" class="input">
+                    <option value="Tinggi">Tinggi</option>
+                    <option value="Sedang" selected>Sedang</option>
+                    <option value="Rendah">Rendah</option>
+                  </select>
+                </div>
+                <div class="form-group span-2">
+                  <label for="template-notes">Catatan Target</label>
+                  <textarea id="template-notes" class="input" rows="2" placeholder="Catatan strategi atau standar capaian..."></textarea>
+                </div>
+                <div class="form-actions span-2">
+                  <button type="submit" class="btn btn-primary" id="btn-save-template">Simpan Target</button>
+                  <button type="button" class="btn btn-ghost" id="btn-cancel-template">Batal Edit</button>
+                </div>
+                <div id="template-form-message" class="form-message span-2" aria-live="polite"></div>
+              </form>
+            </div>
+
+            <div id="kpi-athlete-view" class="hidden">
+              <div class="filters-row planning-athlete-filter">
+                <div class="form-group">
+                  <label for="athlete-target-select">Atlet</label>
+                  <select id="athlete-target-select" class="input"></select>
+                </div>
+                <div class="form-group" style="justify-content:flex-end;">
+                  <label>&nbsp;</label>
+                  <button type="button" class="btn btn-ghost" id="btn-sync-athlete-targets">Tarik Template ke Atlet Ini</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="table planning-table">
+                  <thead>
+                    <tr>
+                      <th>Parameter</th>
+                      <th>Baseline</th>
+                      <th>Target</th>
+                      <th>Fase</th>
+                      <th>Aktual</th>
+                      <th>Capaian</th>
+                      <th>Status</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="athlete-targets-tbody">
+                    <tr><td colspan="8" class="table-empty">Pilih atlet dan tambahkan target.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="athlete-targets-message" class="form-message" aria-live="polite"></div>
+            </div>
+
+            <div id="kpi-team-view" class="hidden">
+              <div class="table-wrap">
+                <table class="table planning-table">
+                  <thead>
+                    <tr>
+                      <th>Parameter</th>
+                      <th>Atlet</th>
+                      <th>Sudah Ada Aktual</th>
+                      <th>Tercapai</th>
+                      <th>Rata-rata Capaian</th>
+                      <th>Status Tim</th>
+                    </tr>
+                  </thead>
+                  <tbody id="team-targets-tbody">
+                    <tr><td colspan="6" class="table-empty">Belum ada target atlet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          </div><!-- /planning-tab-athletes -->
+        </div>
+      </section>
+
+      <!-- ===== LAPORAN ===== -->
+      <section id="page-report" class="page">
+        <div class="card no-print">
+          <div class="card-header">
+            <div>
+              <h3>Pengaturan Laporan</h3>
+              <p class="card-sub">Pilih atlet untuk membuat laporan, lalu cetak atau simpan sebagai PDF.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="btn-print-report">Cetak / Simpan PDF</button>
+            </div>
+          </div>
+          <div class="filters-row">
+            <div class="form-group hidden" id="report-coach-filter-wrap">
+              <label for="report-coach-filter">Pelatih</label>
+              <select id="report-coach-filter" class="input"></select>
+            </div>
+            <div class="form-group">
+              <label for="report-athlete">Atlet</label>
+              <select id="report-athlete" class="input"></select>
+            </div>
+            <div class="form-group">
+              <label for="report-sport-filter">Filter Cabang (opsional)</label>
+              <input type="text" id="report-sport-filter" class="input" placeholder="Kosongkan untuk semua" />
+            </div>
+          </div>
+          <p class="form-hint">Tips: pada dialog cetak browser, pilih "Save as PDF" untuk menyimpan laporan sebagai PDF. PDF bisa dimasukkan ke PowerPoint/Google Slides untuk presentasi.</p>
+        </div>
+
+        <div id="report-paper" class="report-paper card">
+          <div class="report-header">
+            <div class="report-brand">
+              <div class="brand-mark brand-mark-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-5 4 10 3-7 2 4h4"/><path d="M3 12a9 9 0 0 1 18 0" opacity=".35"/></svg>
+              </div>
+              <div>
+                <div class="report-app-name">SIPATRA</div>
+                <div class="report-app-sub">Sistem Informasi Pemantauan Performa Atlet</div>
+              </div>
+            </div>
+            <div class="report-meta-block">
+              <div class="report-title">Laporan Hasil Tes &amp; Evaluasi Performa</div>
+              <div class="report-date" id="report-generated-at">Dicetak: -</div>
+              <div class="report-date report-date-sub">Dokumen internal pemantauan performa atlet</div>
+            </div>
+          </div>
+
+          <div class="report-section">
+            <h4>Profil Atlet</h4>
+            <div class="report-profile-grid" id="report-profile">
+              <p class="muted">Pilih atlet untuk menampilkan laporan.</p>
+            </div>
+          </div>
+
+          <div class="report-section">
+            <h4>Ringkasan Antropometri Terakhir</h4>
+            <div id="report-anthro" class="report-anthro">
+              <p class="muted">-</p>
+            </div>
+          </div>
+
+          <div class="report-section">
+            <h4>Ringkasan Evaluasi Per Jenis Tes</h4>
+            <p class="muted small-note">Perbandingan nilai awal vs nilai terakhir untuk setiap jenis tes yang tercatat (tren mengikuti arah tes: makin besar/kecil makin baik).</p>
+            <div class="table-wrap">
+              <table class="table report-table">
+                <thead>
+                  <tr>
+                    <th>Jenis Tes</th>
+                    <th>Awal</th>
+                    <th>Terakhir</th>
+                    <th>Perubahan</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="report-eval-tbody">
+                  <tr><td colspan="5" class="muted center">Belum ada data.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="report-section">
+            <div class="report-section-head">
+              <h4>Riwayat Sesi Tes</h4>
+              <div class="report-section-actions no-print">
+                <span id="report-history-count" class="muted small-note"></span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-report-history-toggle">Tampilkan semua</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table report-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Jenis Tes</th>
+                    <th>Nilai</th>
+                    <th>Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="report-history-tbody">
+                  <tr><td colspan="4" class="muted center">Belum ada data.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="report-footer">
+            <div>
+              <p class="muted small-note">Keterangan: VO2max adalah estimasi tes lapangan (Cooper 12 menit; lari 2,4 km/1,5 mile; MFT LÃ©ger &amp; Lambert 1982 Level+Balikan; Yo-Yo IR1 Bangsbo 2008; 1.600 m estimasi ACSM). Indikator tren menyesuaikan arah skor (makin kecil makin baik / makin besar makin baik).</p>
+            </div>
+            <div class="signature-block">
+              <div class="signature-line">Pelatih / Penanggung Jawab</div>
+              <div class="signature-name" id="report-coach-name">________________________</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ADMIN ===== -->
+      <section id="page-admin" class="page">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Manajemen Akun Pelatih</h3>
+              <p class="card-sub">Khusus admin. Reset sandi lewat email, nonaktifkan/aktifkan, atau hapus akun (dengan konfirmasi).</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-ghost" id="btn-refresh-admin">Muat Ulang</button>
+            </div>
+          </div>
+          <div id="admin-message" class="form-message" aria-live="polite"></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Nama Pelatih</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Atlet</th>
+                  <th>Terakhir Login</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody">
+                <tr><td colspan="7" class="muted center">Memuat...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="form-hint section-spacer-sm">Catatan: "Hapus" menghapus permanen akun dan seluruh data miliknya. Gunakan "Nonaktifkan" untuk tindakan yang bisa dipulihkan.</p>
+        </div>
+
+        <div id="admin-coach-detail" class="card section-spacer hidden">
+          <div class="card-header">
+            <div>
+              <h3 id="admin-coach-detail-title">Detail Pelatih</h3>
+              <p class="card-sub">Mode lihat saja. Data pelatih lain tidak bisa diubah dari sini.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-ghost" id="btn-export-coach-detail">Export Excel</button>
+              <button class="btn btn-ghost" id="btn-print-coach-detail">Cetak / PDF</button>
+              <button class="btn btn-ghost" id="btn-close-coach-detail">Tutup</button>
+            </div>
+          </div>
+          <div id="admin-coach-detail-body"><p class="muted">Pilih “Lihat Pelatih” pada daftar akun.</p></div>
+        </div>
+      </section>
+
+      <footer class="app-footer no-print">
+        <span>SIPATRA &copy; 2026</span>
+        <span class="muted">Sistem Informasi Pemantauan Performa Atlet</span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
+
