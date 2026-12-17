@@ -6353,10 +6353,58 @@ async function bootAppForUser(user) {
   }
 }
 
+function consumeAuthCallbackMessage() {
+  try {
+    const url = new URL(window.location.href);
+    const hash = new URLSearchParams((url.hash || "").replace(/^#/, ""));
+    const pick = (...keys) => {
+      for (const k of keys) {
+        const v = url.searchParams.get(k) || hash.get(k);
+        if (v) return v;
+      }
+      return "";
+    };
+    const err = pick("error_description", "error", "message");
+    const errCode = pick("error_code");
+    const type = pick("type");
+    const hasCode = !!pick("code");
+    const hasToken = !!hash.get("access_token");
+    if (err || errCode) {
+      const msg = decodeURIComponent(String(err || "").replace(/\+/g, " ")).trim() || "Link autentikasi tidak valid.";
+      setAuthMessage(msg, "error");
+      window.history.replaceState({}, document.title, window.location.pathname);
+      return;
+    }
+    if (hasCode || hasToken) {
+      // Jangan hapus code/token sebelum supabase-js sempat memproses callback.
+      setTimeout(() => {
+        const current = new URL(window.location.href);
+        if (current.search || current.hash) {
+          window.history.replaceState({}, document.title, current.pathname);
+        }
+      }, 4000);
+      return;
+    }
+    if (type === "signup" || type === "recovery") {
+      setAuthMessage(
+        type === "signup"
+          ? "Email berhasil dikonfirmasi. Silakan masuk."
+          : "Link reset terbuka. Silakan buat kata sandi baru.",
+        "success",
+      );
+      setTimeout(() => window.history.replaceState({}, document.title, url.pathname), 0);
+      return;
+    }
+  } catch (_) {
+    // abaikan parsing URL
+  }
+}
+
 async function init() {
   bindEvents();
   initTestPicker();
   $("session-date").value = fmtDateInput(new Date());
+  consumeAuthCallbackMessage();
 
   if (!isSupabaseConfigured()) {
     show($("auth-config-warning"), true);
@@ -6416,7 +6464,10 @@ async function init() {
   try {
     const session = await getSession();
     if (session?.user) {
-      await bootAppForUser(session.user);
+      // onAuthStateChange bisa lebih dulu terpicu; hindari boot ganda.
+      if (!state.user || state.user.id !== session.user.id) {
+        await bootAppForUser(session.user);
+      }
     } else {
       showAuthScreen();
     }

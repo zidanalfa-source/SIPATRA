@@ -26,7 +26,7 @@ export async function signUp({ email, password, namaPelatih }) {
     password,
     options: {
       data: { nama_pelatih: namaPelatih || "" },
-      redirectTo: window.location.origin + window.location.pathname,
+      emailRedirectTo: window.location.origin + window.location.pathname,
     },
   });
   if (error) throw error;
